@@ -169,6 +169,7 @@
 
   .note-box{ display:flex; gap:.7rem; padding:.85rem 1rem; border-radius:10px; margin-bottom:1.1rem; font-size:.87rem; }
   .note-box.warn{ background:var(--warn-soft); color:var(--warn); border:1px solid color-mix(in srgb, var(--warn) 35%, transparent); }
+  .note-box.alert{ border-left:4px solid var(--warn); }
   .note-box.good{ background:var(--good-soft); color:var(--good); border:1px solid color-mix(in srgb, var(--good) 35%, transparent); }
 
   .portfolio-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:.9rem; margin-bottom:1.3rem; }
@@ -300,6 +301,7 @@ function buildResults(){
     <div class="results-grid" id="resultsGrid"></div>
     <h3 style="font-size:1rem;margin:1.6rem 0 .6rem;">Carteras modelo</h3>
     <div id="noteHost"></div>
+    <div id="alertHost"></div>
     <div class="portfolio-row" id="portfolioRow"></div>
     <div class="summary-card">
       <dl class="summary-grid" id="summaryGrid"></dl>
@@ -477,6 +479,19 @@ function renderResults(){
     noteHtml = `<div class="note-box warn"><span>⚠️</span><span>Tu objetivo requiere más crecimiento del que tu perfil final sugiere (perfil <b>${finalBand}</b>, retorno requerido <b>Alto</b>). Vale la pena revisar plazo, aportes adicionales o expectativas con tu asesor antes de asumir más riesgo del que tolerás o podés afrontar.</span></div>`;
   }
   document.getElementById('noteHost').innerHTML = noteHtml;
+
+  // alerta aparte: retorno requerido (C2) vs caída que tolera (A3)
+  let a3Idx = null;
+  document.querySelectorAll('input[name="a3"]').forEach((r,i)=>{ if(r.checked) a3Idx = i; });
+  const caidaTolerada = [0,5,10,15];
+  const caidaNecesaria = [0,5,15,15];
+  const caidaCarteras = ['', 'entre 5% y 8%', 'hasta 15%', 'hasta 15%'];
+  let alertHtml = '';
+  if(goalIdx!==null && a3Idx!==null && caidaTolerada[a3Idx] < caidaNecesaria[goalIdx]){
+    const incomodo = a3Idx===0 ? 'cualquier caída te incomoda' : `empezás a incomodarte con caídas de más del ${caidaTolerada[a3Idx]}%`;
+    alertHtml = `<div class="note-box warn alert"><span>⚠️</span><span><b>Retorno buscado y caídas que tolerás.</b> Buscás un crecimiento de <b>${GOAL[1].opts[goalIdx].toLowerCase()}</b> por año, pero ${incomodo}. Las carteras que apuntan a ese retorno pueden caer ${caidaCarteras[goalIdx]}. Conviene conversarlo con tu asesor antes de decidir.</span></div>`;
+  }
+  document.getElementById('alertHost').innerHTML = alertHtml;
 
   const portfolios = [
     {name:'Conservador', desc:'Foco en preservación de capital. Mayor peso en renta fija de corta duración y liquidez.'},
